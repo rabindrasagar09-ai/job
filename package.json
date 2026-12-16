@@ -1,0 +1,37 @@
+{
+  "name": "multi-company-job-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multi-Company Job Portal — Multi-tenant recruitment marketplace (Next.js + NestJS + MongoDB + Redis/BullMQ)",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "predev:api": "npm run build:shared",
+    "dev:api": "npm --workspace=apps/api run start:dev",
+    "predev:web": "npm run build:shared",
+    "dev:web": "npm --workspace=apps/web run dev",
+    "build": "npm --workspace=packages/shared run build && npm --workspace=apps/api run build && npm --workspace=apps/web run build",
+    "build:shared": "npm --workspace=packages/shared run build",
+    "prebuild:api": "npm run build:shared",
+    "build:api": "npm --workspace=apps/api run build",
+    "prebuild:web": "npm run build:shared",
+    "build:web": "npm --workspace=apps/web run build",
+    "pretypecheck": "npm run build:shared",
+    "typecheck": "npm --workspace=packages/shared run typecheck && npm --workspace=apps/api run typecheck && npm --workspace=apps/web run typecheck",
+    "pretest": "npm run build:shared",
+    "test": "npm --workspace=packages/shared run test && npm --workspace=apps/api run test",
+    "test:e2e": "npm --workspace=apps/api run test:e2e",
+    "db:migrate": "npm --workspace=apps/api run db:migrate",
+    "db:seed": "npm --workspace=apps/api run db:seed"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "allowScripts": {
+    "argon2@0.41.1": true,
+    "msgpackr-extract@3.0.7": true,
+    "@nestjs/core@10.4.22": true
+  }
+}

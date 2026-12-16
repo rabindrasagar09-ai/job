@@ -1,0 +1,136 @@
+import { Global, Module } from '@nestjs/common';
+import { MongooseModule } from '@nestjs/mongoose';
+import {
+  AuthToken,
+  AuthTokenSchema,
+  User,
+  UserSchema,
+  UserSession,
+  UserSessionSchema,
+} from './schemas/user.schema';
+import {
+  Company,
+  CompanyInvitation,
+  CompanyInvitationSchema,
+  CompanyMembership,
+  CompanyMembershipSchema,
+  CompanySchema,
+} from './schemas/company.schema';
+import {
+  CandidateEducation,
+  CandidateEducationSchema,
+  CandidateExperience,
+  CandidateExperienceSchema,
+  CandidateProfile,
+  CandidateProfileSchema,
+  CandidateSkill,
+  CandidateSkillSchema,
+  Resume,
+  ResumeSchema,
+} from './schemas/candidate.schema';
+import {
+  Job,
+  JobQuestion,
+  JobQuestionSchema,
+  JobSchema,
+  JobStatusHistory,
+  JobStatusHistorySchema,
+} from './schemas/job.schema';
+import {
+  Application,
+  ApplicationNote,
+  ApplicationNoteSchema,
+  ApplicationSchema,
+  Interview,
+  InterviewSchema,
+  JobAlert,
+  JobAlertSchema,
+  SavedJob,
+  SavedJobSchema,
+} from './schemas/application.schema';
+import {
+  Category,
+  CategorySchema,
+  Industry,
+  IndustrySchema,
+  Skill,
+  SkillSchema,
+} from './schemas/taxonomy.schema';
+import {
+  Coupon,
+  CouponSchema,
+  Invoice,
+  InvoiceSchema,
+  Payment,
+  PaymentSchema,
+  PaymentWebhookEvent,
+  PaymentWebhookEventSchema,
+  Plan,
+  PlanSchema,
+  Subscription,
+  SubscriptionSchema,
+} from './schemas/billing.schema';
+import {
+  AuditLog,
+  AuditLogSchema,
+  JobReport,
+  JobReportSchema,
+  LegalDocument,
+  LegalDocumentSchema,
+  Notification,
+  NotificationPreference,
+  NotificationPreferenceSchema,
+  NotificationSchema,
+  NotificationTemplate,
+  NotificationTemplateSchema,
+  OutboxEvent,
+  OutboxEventSchema,
+  PlatformSetting,
+  PlatformSettingSchema,
+} from './schemas/platform.schema';
+
+const MODELS = [
+  { name: User.name, schema: UserSchema },
+  { name: UserSession.name, schema: UserSessionSchema },
+  { name: AuthToken.name, schema: AuthTokenSchema },
+  { name: Company.name, schema: CompanySchema },
+  { name: CompanyMembership.name, schema: CompanyMembershipSchema },
+  { name: CompanyInvitation.name, schema: CompanyInvitationSchema },
+  { name: CandidateProfile.name, schema: CandidateProfileSchema },
+  { name: CandidateEducation.name, schema: CandidateEducationSchema },
+  { name: CandidateExperience.name, schema: CandidateExperienceSchema },
+  { name: CandidateSkill.name, schema: CandidateSkillSchema },
+  { name: Resume.name, schema: ResumeSchema },
+  { name: Job.name, schema: JobSchema },
+  { name: JobQuestion.name, schema: JobQuestionSchema },
+  { name: JobStatusHistory.name, schema: JobStatusHistorySchema },
+  { name: Application.name, schema: ApplicationSchema },
+  { name: ApplicationNote.name, schema: ApplicationNoteSchema },
+  { name: Interview.name, schema: InterviewSchema },
+  { name: SavedJob.name, schema: SavedJobSchema },
+  { name: JobAlert.name, schema: JobAlertSchema },
+  { name: Category.name, schema: CategorySchema },
+  { name: Industry.name, schema: IndustrySchema },
+  { name: Skill.name, schema: SkillSchema },
+  { name: Plan.name, schema: PlanSchema },
+  { name: Coupon.name, schema: CouponSchema },
+  { name: Subscription.name, schema: SubscriptionSchema },
+  { name: Payment.name, schema: PaymentSchema },
+  { name: PaymentWebhookEvent.name, schema: PaymentWebhookEventSchema },
+  { name: Invoice.name, schema: InvoiceSchema },
+  { name: Notification.name, schema: NotificationSchema },
+  { name: NotificationPreference.name, schema: NotificationPreferenceSchema },
+  { name: NotificationTemplate.name, schema: NotificationTemplateSchema },
+  { name: JobReport.name, schema: JobReportSchema },
+  { name: AuditLog.name, schema: AuditLogSchema },
+  { name: OutboxEvent.name, schema: OutboxEventSchema },
+  { name: LegalDocument.name, schema: LegalDocumentSchema },
+  { name: PlatformSetting.name, schema: PlatformSettingSchema },
+];
+
+@Global()
+@Module({
+  imports: [MongooseModule.forFeature(MODELS)],
+  exports: [MongooseModule],
+})
+export class DatabaseModule {}
