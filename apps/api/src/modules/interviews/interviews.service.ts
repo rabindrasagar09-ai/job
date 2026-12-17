@@ -34,7 +34,7 @@ import {
 
 @Injectable()
 export class InterviewsService implements OnModuleDestroy {
-  private readonly reminderQueue: Queue;
+  private readonly reminderQueue: Queue | null = null;
 
   constructor(
     private readonly config: ConfigService,
@@ -49,14 +49,19 @@ export class InterviewsService implements OnModuleDestroy {
     @InjectModel(OutboxEvent.name)
     private readonly outboxModel: Model<OutboxEventDocument>,
   ) {
-    const redisUrl = this.config.get<string>('REDIS_URL', 'redis://localhost:6379');
-    this.reminderQueue = new Queue(QUEUE_NAMES.INTERVIEW_REMINDER, {
-      connection: { url: redisUrl },
-    });
+    const redisUrl = this.config.get<string>('REDIS_URL');
+    if (redisUrl && this.config.get<string>('REDIS_ENABLED', 'true') !== 'false') {
+      this.reminderQueue = new Queue(QUEUE_NAMES.INTERVIEW_REMINDER, {
+        connection: { url: redisUrl, enableOfflineQueue: false, lazyConnect: true },
+      });
+      this.reminderQueue.on('error', () => undefined);
+    }
   }
 
   async onModuleDestroy(): Promise<void> {
-    await this.reminderQueue.close();
+    if (this.reminderQueue) {
+      await this.reminderQueue.close().catch(() => undefined);
+    }
   }
 
   async scheduleInterview(
@@ -444,6 +449,7 @@ export class InterviewsService implements OnModuleDestroy {
   }
 
   private async enqueueReminders(interview: InterviewDocument): Promise<string[]> {
+    if (!this.reminderQueue) return [];
     const ids: string[] = [];
     const now = Date.now();
     const startMs = interview.startAt.getTime();
@@ -455,22 +461,27 @@ export class InterviewsService implements OnModuleDestroy {
     for (const off of offsets) {
       const fireAt = startMs - off.msBefore;
       if (fireAt > now) {
-        const delay = fireAt - now;
-        const job = await this.reminderQueue.add(
-          'interview-reminder',
-          {
-            interviewId: interview._id.toString(),
-            windowLabel: off.label,
-          },
-          { delay, attempts: 3, removeOnComplete: true },
-        );
-        if (job.id) ids.push(String(job.id));
+        try {
+          const delay = fireAt - now;
+          const job = await this.reminderQueue.add(
+            'interview-reminder',
+            {
+              interviewId: interview._id.toString(),
+              windowLabel: off.label,
+            },
+            { delay, attempts: 3, removeOnComplete: true },
+          );
+          if (job.id) ids.push(String(job.id));
+        } catch {
+          // Non-fatal if Redis is temporarily unavailable
+        }
       }
     }
     return ids;
   }
 
   private async cancelExistingReminders(jobIds: string[]): Promise<void> {
+    if (!this.reminderQueue) return;
     for (const id of jobIds) {
       try {
         const j = await this.reminderQueue.getJob(id);

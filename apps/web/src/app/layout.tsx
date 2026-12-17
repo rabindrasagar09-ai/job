@@ -22,8 +22,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen antialiased">
+    <html lang="en" data-scroll-behavior="smooth">
+      <body className="min-h-screen bg-surface-muted text-slate-900 antialiased selection:bg-brand-100 selection:text-brand-900">
         <ErrorBoundary>
           <ToastProvider>
             <AuthProvider>{children}</AuthProvider>

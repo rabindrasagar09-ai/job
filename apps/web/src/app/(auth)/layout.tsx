@@ -9,7 +9,7 @@ export default function AuthLayout({
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
       <PublicHeader />
-      <main className="flex flex-1 items-center justify-center px-4 py-12">
+      <main className="bg-hero-grid flex flex-1 items-center justify-center px-4 py-14 sm:px-6">
         <div className="w-full max-w-md">{children}</div>
       </main>
       <Footer />

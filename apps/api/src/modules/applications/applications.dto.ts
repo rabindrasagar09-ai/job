@@ -1,6 +1,7 @@
 import {
   IsArray,
   IsBoolean,
+  IsDefined,
   IsEnum,
   IsMongoId,
   IsOptional,
@@ -20,6 +21,7 @@ export class AnswerItemDto {
   @IsMongoId()
   questionId: string;
 
+  @IsDefined()
   value: string | string[] | boolean | number;
 }
 

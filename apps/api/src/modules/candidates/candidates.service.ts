@@ -72,7 +72,7 @@ export class CandidatesService {
       }),
     ]);
 
-    const completenessScore = this.computeCompleteness({
+    const flags = {
       hasHeadline: Boolean(profile.headline),
       hasSummary: Boolean(profile.summary),
       hasLocation: Boolean(profile.location?.city),
@@ -81,7 +81,58 @@ export class CandidatesService {
       hasExp: expCount > 0,
       hasSkill: skillCount > 0,
       hasResume: cleanResumeCount > 0,
-    });
+    };
+    const completenessScore = this.computeCompleteness(flags);
+    const completenessChecklist = [
+      {
+        key: 'headline',
+        label: 'Add profile headline',
+        completed: flags.hasHeadline,
+        href: '/candidate/profile',
+      },
+      {
+        key: 'summary',
+        label: 'Write career summary',
+        completed: flags.hasSummary,
+        href: '/candidate/profile',
+      },
+      {
+        key: 'location',
+        label: 'Set current city',
+        completed: flags.hasLocation,
+        href: '/candidate/profile',
+      },
+      {
+        key: 'phone',
+        label: 'Verify mobile phone',
+        completed: flags.hasPhoneVerified,
+        href: '/candidate/profile',
+      },
+      {
+        key: 'education',
+        label: 'Add education history',
+        completed: flags.hasEdu,
+        href: '/candidate/profile',
+      },
+      {
+        key: 'experience',
+        label: 'Add work experience',
+        completed: flags.hasExp,
+        href: '/candidate/profile',
+      },
+      {
+        key: 'skills',
+        label: 'Add at least 1 skill',
+        completed: flags.hasSkill,
+        href: '/candidate/profile',
+      },
+      {
+        key: 'resume',
+        label: 'Upload & verify a clean resume',
+        completed: flags.hasResume,
+        href: '/candidate/resume',
+      },
+    ];
 
     return {
       id: profile._id.toString(),
@@ -102,6 +153,7 @@ export class CandidatesService {
       isProfilePublic: profile.isProfilePublic,
       showContactBeforeApply: profile.showContactBeforeApply,
       completenessScore,
+      completenessChecklist,
     };
   }
 

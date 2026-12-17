@@ -60,6 +60,7 @@ import {
   PlatformSetting,
   PlatformSettingDocument,
 } from '../../database/schemas/platform.schema';
+import { CacheService } from '../../infrastructure/cache.service';
 import { CaptchaService } from '../../infrastructure/captcha.service';
 import { AuditService } from '../audit/audit.service';
 import { TenantContextPayload } from '../auth/decorators/auth.decorators';
@@ -107,6 +108,7 @@ export class AdminService {
     private readonly outboxModel: Model<OutboxEventDocument>,
     private readonly captchaService: CaptchaService,
     private readonly auditService: AuditService,
+    private readonly cacheService: CacheService,
   ) {}
 
   // Platform KPIs (Module 12 & 15)
@@ -149,11 +151,11 @@ export class AdminService {
 
   // Employer real authorized analytics (Module 15)
   async getEmployerDashboardMetrics(tenant: TenantContextPayload) {
-    const [jobs, totalApps, shortlistedCount, hiredCount, upcomingInterviews] =
+    const [jobs, totalApps, shortlistedCount, hiredCount, upcomingInterviews, firstApps] =
       await Promise.all([
         this.jobModel
           .find(tenantFilter(tenant.companyId))
-          .select('status viewsCount')
+          .select('status viewsCount publishedAt createdAt')
           .lean(),
         this.appModel.countDocuments(tenantFilter(tenant.companyId)),
         this.appModel.countDocuments(
@@ -170,14 +172,43 @@ export class AdminService {
             status: { $in: ['scheduled', 'rescheduled'] },
           }),
         ),
+        this.appModel.aggregate<{ _id: Types.ObjectId; firstAppAt: Date }>([
+          { $match: { companyId: new Types.ObjectId(tenant.companyId) } },
+          { $group: { _id: '$jobId', firstAppAt: { $min: '$createdAt' } } },
+        ]),
       ]);
 
     const byState: Record<string, number> = {};
+    const jobStartMap = new Map<string, Date>();
     let totalViews = 0;
     for (const j of jobs) {
       byState[j.status] = (byState[j.status] ?? 0) + 1;
       totalViews += j.viewsCount ?? 0;
+      const jobRecord = j as typeof j & { createdAt?: Date };
+      const baseline = j.publishedAt ?? jobRecord.createdAt;
+      if (baseline) {
+        jobStartMap.set(j._id.toString(), new Date(baseline));
+      }
     }
+
+    const deltasHours: number[] = [];
+    for (const row of firstApps) {
+      const start = jobStartMap.get(row._id.toString());
+      if (start && row.firstAppAt) {
+        const diffHours = Math.max(
+          0,
+          (new Date(row.firstAppAt).getTime() - start.getTime()) / (1000 * 60 * 60),
+        );
+        deltasHours.push(diffHours);
+      }
+    }
+
+    const timeToFirstApplicationHours =
+      deltasHours.length > 0
+        ? Math.round(
+            (deltasHours.reduce((sum, h) => sum + h, 0) / deltasHours.length) * 10,
+          ) / 10
+        : null;
 
     return {
       jobsByState: byState,
@@ -187,6 +218,7 @@ export class AdminService {
       shortlistedCount,
       hiredCount,
       upcomingInterviews,
+      timeToFirstApplicationHours,
     };
   }
 
@@ -295,13 +327,40 @@ export class AdminService {
 
   // Taxonomy CRUD (Categories, Industries, Skills)
   async listPublicTaxonomy() {
+    const cacheKey = 'public:taxonomy';
+    const cached = await this.cacheService.getJson<{
+      categories: Array<{
+        id: string;
+        name: string;
+        slug: string;
+        description: string | null;
+        parentId: string | null;
+        active: boolean;
+      }>;
+      industries: Array<{
+        id: string;
+        name: string;
+        slug: string;
+        description: string | null;
+        active: boolean;
+      }>;
+      skills: Array<{
+        id: string;
+        name: string;
+        slug: string;
+        category: string | null;
+        active: boolean;
+      }>;
+    }>(cacheKey);
+    if (cached) return cached;
+
     const [categories, industries, skills] = await Promise.all([
       this.categoryModel.find({ active: true }).sort({ name: 1 }).lean(),
       this.industryModel.find({ active: true }).sort({ name: 1 }).lean(),
       this.skillModel.find({ active: true }).sort({ name: 1 }).limit(200).lean(),
     ]);
 
-    return {
+    const result = {
       categories: categories.map((c) => ({
         id: c._id.toString(),
         name: c.name,
@@ -325,6 +384,8 @@ export class AdminService {
         active: s.active,
       })),
     };
+    await this.cacheService.setJson(cacheKey, result, 300);
+    return result;
   }
 
   async getPublicCategoryBySlug(slug: string) {
@@ -427,6 +488,8 @@ export class AdminService {
       if (!doc) throw new AppException(ApiErrorCode.NOT_FOUND, 'Skill not found.');
       docId = doc._id.toString();
     }
+
+    await this.cacheService.del('public:taxonomy');
 
     await this.auditService.record({
       actorId: adminUserId,
@@ -604,6 +667,8 @@ export class AdminService {
       { upsert: true, new: true },
     );
 
+    await this.cacheService.del('public:config');
+
     await this.auditService.record({
       actorId: adminUserId,
       action: 'admin.setting_updated',
@@ -743,6 +808,15 @@ export class AdminService {
 
   // Public Contact / Grievance submission & configuration
   async getPublicConfig() {
+    const cacheKey = 'public:config';
+    const cached = await this.cacheService.getJson<{
+      brandName: string;
+      domain: string;
+      supportEmail: string;
+      grievanceOfficerName: string;
+    }>(cacheKey);
+    if (cached) return cached;
+
     const settings = await this.settingModel
       .find({
         key: {
@@ -756,7 +830,7 @@ export class AdminService {
       })
       .lean();
     const map = new Map(settings.map((s) => [s.key, s.currentValue]));
-    return {
+    const result = {
       brandName: String(map.get('brand.name') || '[Brand Name Placeholder]'),
       domain: String(map.get('brand.domain') || 'portal.example.com'),
       supportEmail: String(map.get('support.contactEmail') || ''),
@@ -764,6 +838,8 @@ export class AdminService {
         map.get('support.grievanceOfficerName') || '',
       ),
     };
+    await this.cacheService.setJson(cacheKey, result, 300);
+    return result;
   }
 
   async submitContactForm(dto: ContactSubmissionDto, remoteIp?: string) {

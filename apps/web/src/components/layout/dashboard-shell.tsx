@@ -29,7 +29,7 @@ export function Sidebar({
   return (
     <aside className="flex h-full flex-col">
       <div className="px-4 py-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
           {title}
         </p>
       </div>
@@ -44,18 +44,29 @@ export function Sidebar({
               href={item.href}
               onClick={onNavigate}
               className={cn(
-                'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                'flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition-all',
                 active
-                  ? 'bg-brand-50 text-brand-700'
-                  : 'text-slate-700 hover:bg-slate-100',
+                  ? 'bg-brand-50 font-semibold text-brand-700 shadow-sm'
+                  : 'font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900',
               )}
             >
-              {item.icon}
+              <span className={active ? 'text-brand-600' : 'text-slate-400'}>
+                {item.icon}
+              </span>
               <span>{item.label}</span>
             </Link>
           );
         })}
       </nav>
+      <div className="border-t border-slate-100 p-4">
+        <Link
+          href="/jobs"
+          onClick={onNavigate}
+          className="block rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-center text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+        >
+          Browse Public Jobs →
+        </Link>
+      </div>
     </aside>
   );
 }
@@ -126,15 +137,15 @@ export function DashboardShell({
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
+    <div className="flex min-h-screen flex-col bg-slate-50/90">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
         <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               aria-label="Open workspace sidebar"
               onClick={() => setMobileOpen((v) => !v)}
-              className="rounded-lg border border-slate-200 p-1.5 text-slate-700 lg:hidden"
+              className="rounded-xl border border-slate-200 p-1.5 text-slate-700 transition hover:bg-slate-50 lg:hidden"
             >
               {mobileOpen ? (
                 <X className="h-5 w-5" />
@@ -144,9 +155,9 @@ export function DashboardShell({
             </button>
             <Link
               href="/"
-              className="flex items-center gap-2 text-base font-bold text-slate-900"
+              className="flex items-center gap-2.5 text-base font-bold text-slate-900"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-sm">
                 <Briefcase className="h-4 w-4" />
               </span>
               <span className="hidden sm:inline">{surfaceTitle}</span>
@@ -156,12 +167,12 @@ export function DashboardShell({
           <div className="flex items-center gap-3">
             {showCompanySwitcher && auth.memberships.length > 0 && (
               <div className="flex items-center gap-2">
-                <Building2 className="hidden h-4 w-4 text-slate-500 sm:block" />
+                <Building2 className="hidden h-4 w-4 text-slate-400 sm:block" />
                 <select
                   aria-label="Switch active company"
                   value={auth.activeCompanyId || ''}
                   onChange={(e) => void switchCompany(e.target.value)}
-                  className="max-w-[200px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800"
+                  className="max-w-[220px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 transition focus:border-brand-500 focus:bg-white focus:outline-none"
                 >
                   {auth.memberships.map((m) => (
                     <option key={m.companyId} value={m.companyId}>
@@ -172,9 +183,14 @@ export function DashboardShell({
               </div>
             )}
 
-            <span className="hidden text-xs text-slate-600 md:inline">
-              {auth.user.name}
-            </span>
+            <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 md:flex">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-[10px] font-bold text-white">
+                {auth.user.name.slice(0, 1).toUpperCase()}
+              </span>
+              <span className="text-xs font-medium text-slate-700">
+                {auth.user.name}
+              </span>
+            </div>
 
             <button
               type="button"
@@ -182,7 +198,7 @@ export function DashboardShell({
                 await logout();
                 router.push('/login');
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
             >
               <LogOut className="h-3.5 w-3.5" />
               Sign out
@@ -192,13 +208,13 @@ export function DashboardShell({
       </header>
 
       <div className="flex flex-1">
-        <div className="hidden w-64 shrink-0 border-r border-slate-200 bg-white lg:block">
+        <div className="hidden w-64 shrink-0 border-r border-slate-200/80 bg-white lg:block">
           <Sidebar title={surfaceTitle} items={navItems} />
         </div>
 
         {mobileOpen && (
           <div className="fixed inset-0 z-40 flex lg:hidden">
-            <div className="w-64 bg-white shadow-xl">
+            <div className="w-64 bg-white shadow-2xl">
               <Sidebar
                 title={surfaceTitle}
                 items={navItems}
@@ -209,7 +225,7 @@ export function DashboardShell({
               type="button"
               aria-label="Close sidebar"
               onClick={() => setMobileOpen(false)}
-              className="flex-1 bg-slate-900/40"
+              className="flex-1 bg-slate-900/40 backdrop-blur-sm"
             />
           </div>
         )}

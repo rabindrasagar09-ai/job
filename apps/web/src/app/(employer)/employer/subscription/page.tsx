@@ -11,6 +11,29 @@ import { Alert } from '@/components/ui/alert';
 import { LoadingSkeleton } from '@/components/ui/feedback';
 import { StatusBadge } from '@/components/ui/status-badge';
 
+interface RazorpayInstance {
+  open: () => void;
+}
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => RazorpayInstance;
+  }
+}
+
+function loadRazorpayScript(): Promise<boolean> {
+  if (typeof window === 'undefined') return Promise.resolve(false);
+  if (window.Razorpay) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => resolve(Boolean(window.Razorpay));
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
 export default function EmployerSubscriptionPage() {
   const { auth } = useAuth();
   const { pushToast } = useToast();
@@ -46,6 +69,49 @@ export default function EmployerSubscriptionPage() {
     void load();
   }, [load]);
 
+  const pollForSubscriptionActivation = async (
+    previousSubId?: string | null,
+  ) => {
+    if (!companyId) return;
+    pushToast({
+      variant: 'info',
+      title: 'Payment submitted',
+      description: 'Confirming activation via verified server webhook...',
+    });
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      await new Promise((r) => setTimeout(r, 2000));
+      try {
+        const latest = await apiGet<SubscriptionDto | null>(
+          '/subscriptions/current',
+          { companyId },
+        );
+        if (
+          latest &&
+          latest.status === 'active' &&
+          latest.id !== previousSubId
+        ) {
+          setCurrent(latest);
+          pushToast({
+            variant: 'success',
+            title: 'Subscription verified & active',
+          });
+          return;
+        }
+      } catch {
+        // Keep polling briefly while webhook settles
+      }
+    }
+
+    await load();
+    pushToast({
+      variant: 'info',
+      title: 'Awaiting webhook confirmation',
+      description:
+        'Your payment was submitted. Entitlements activate automatically as soon as the signed webhook settles.',
+    });
+  };
+
   const handleCheckout = async (planId: string) => {
     if (!companyId) return;
     try {
@@ -54,6 +120,9 @@ export default function EmployerSubscriptionPage() {
         status: string;
         checkoutMode?: string;
         providerOrderId?: string;
+        keyId?: string;
+        amountMinor?: number;
+        currency?: string;
       }>('/subscriptions/checkout', {
         method: 'POST',
         companyId,
@@ -66,6 +135,33 @@ export default function EmployerSubscriptionPage() {
       if (res.data.status === 'succeeded') {
         pushToast({ variant: 'success', title: 'Subscription activated' });
         await load();
+      } else if (
+        res.data.checkoutMode === 'razorpay_sdk' &&
+        res.data.keyId &&
+        res.data.providerOrderId
+      ) {
+        const sdkLoaded = await loadRazorpayScript();
+        if (sdkLoaded && window.Razorpay) {
+          const previousId = current?.id ?? null;
+          const rzp = new window.Razorpay({
+            key: res.data.keyId,
+            amount: res.data.amountMinor,
+            currency: res.data.currency || 'INR',
+            order_id: res.data.providerOrderId,
+            name: 'Employer Subscription',
+            description: 'Plan Upgrade Checkout',
+            handler: () => {
+              void pollForSubscriptionActivation(previousId);
+            },
+          });
+          rzp.open();
+        } else {
+          pushToast({
+            variant: 'error',
+            title: 'Payment gateway script blocked',
+            description: `Order ID: ${res.data.providerOrderId}. Allow checkout.razorpay.com to open hosted modal.`,
+          });
+        }
       } else {
         pushToast({
           variant: 'info',

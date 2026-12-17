@@ -3,7 +3,15 @@ module.exports = {
   rootDir: '.',
   testRegex: '.*\\.spec\\.ts$',
   transform: {
-    '^.+\\.(t|j)s$': 'ts-jest',
+    '^.+\\.[tj]s$': [
+      'ts-jest',
+      {
+        isolatedModules: true,
+      },
+    ],
   },
+  transformIgnorePatterns: [
+    '/node_modules/(?!(htmlparser2|domelementtype|domhandler|domutils|entities)/)',
+  ],
   testEnvironment: 'node',
 };

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useId } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import { cn } from '@/lib/format';
 
 export function TextField({
@@ -36,8 +36,8 @@ export function TextField({
         required={required}
         aria-invalid={Boolean(error)}
         className={cn(
-          'w-full rounded-lg border bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400',
-          error ? 'border-red-400' : 'border-slate-300',
+          'w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/15',
+          error ? 'border-red-400 focus:border-red-500 focus:ring-red-500/15' : 'border-slate-300',
         )}
         {...props}
       />
@@ -82,8 +82,8 @@ export function SelectField({
         required={required}
         aria-invalid={Boolean(error)}
         className={cn(
-          'w-full rounded-lg border bg-white px-3.5 py-2 text-sm text-slate-900',
-          error ? 'border-red-400' : 'border-slate-300',
+          'w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/15',
+          error ? 'border-red-400 focus:border-red-500 focus:ring-red-500/15' : 'border-slate-300',
         )}
         {...props}
       >
@@ -198,6 +198,60 @@ export function MultiSelect({
   );
 }
 
+function sanitizePreviewHtml(rawHtml: string): string {
+  if (!rawHtml.trim()) return '';
+  if (typeof window === 'undefined' || typeof DOMParser === 'undefined') {
+    return rawHtml
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(rawHtml, 'text/html');
+  const allowedTags = new Set([
+    'P',
+    'BR',
+    'STRONG',
+    'B',
+    'EM',
+    'I',
+    'U',
+    'H2',
+    'H3',
+    'H4',
+    'UL',
+    'OL',
+    'LI',
+    'A',
+  ]);
+  const cleanNode = (node: Element) => {
+    for (const child of Array.from(node.children)) {
+      if (!allowedTags.has(child.tagName)) {
+        child.replaceWith(doc.createTextNode(child.textContent ?? ''));
+        continue;
+      }
+      for (const attr of Array.from(child.attributes)) {
+        const attrName = attr.name.toLowerCase();
+        if (
+          child.tagName === 'A' &&
+          attrName === 'href' &&
+          /^https?:\/\//i.test(attr.value)
+        ) {
+          continue;
+        }
+        child.removeAttribute(attr.name);
+      }
+      if (child.tagName === 'A') {
+        child.setAttribute('rel', 'noopener noreferrer');
+        child.setAttribute('target', '_blank');
+      }
+      cleanNode(child);
+    }
+  };
+  cleanNode(doc.body);
+  return doc.body.innerHTML;
+}
+
 export function RichTextEditor({
   label,
   value,
@@ -216,9 +270,30 @@ export function RichTextEditor({
   rows?: number;
 }) {
   const id = useId();
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const [previewMode, setPreviewMode] = useState(false);
+
+  const applyMarkup = (prefix: string, suffix: string, fallbackText: string) => {
+    const el = textareaRef.current;
+    if (!el) {
+      onChange(`${value}${prefix}${fallbackText}${suffix}`);
+      return;
+    }
+    const start = el.selectionStart ?? value.length;
+    const end = el.selectionEnd ?? value.length;
+    const selected = value.slice(start, end) || fallbackText;
+    const next = `${value.slice(0, start)}${prefix}${selected}${suffix}${value.slice(end)}`;
+    onChange(next);
+    setTimeout(() => {
+      el.focus();
+      const cursorEnd = start + prefix.length + selected.length;
+      el.setSelectionRange(start + prefix.length, cursorEnd);
+    }, 0);
+  };
+
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <label htmlFor={id} className="block text-sm font-medium text-slate-800">
           {label}
           {required ? (
@@ -229,21 +304,83 @@ export function RichTextEditor({
             </span>
           )}
         </label>
-        <span className="text-xs text-slate-400">
-          Sanitized HTML / plain text supported
-        </span>
+        <div className="flex flex-wrap items-center gap-1">
+          {!previewMode && (
+            <>
+              <button
+                type="button"
+                onClick={() => applyMarkup('<strong>', '</strong>', 'bold text')}
+                className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
+                title="Bold"
+              >
+                B
+              </button>
+              <button
+                type="button"
+                onClick={() => applyMarkup('<em>', '</em>', 'italic text')}
+                className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs italic text-slate-700 hover:bg-slate-100"
+                title="Italic"
+              >
+                I
+              </button>
+              <button
+                type="button"
+                onClick={() => applyMarkup('<h3>', '</h3>\n', 'Section Heading')}
+                className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                title="Heading"
+              >
+                H3
+              </button>
+              <button
+                type="button"
+                onClick={() => applyMarkup('<ul>\n  <li>', '</li>\n</ul>', 'List item')}
+                className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs text-slate-700 hover:bg-slate-100"
+                title="Bullet List"
+              >
+                • List
+              </button>
+              <button
+                type="button"
+                onClick={() => applyMarkup('<ol>\n  <li>', '</li>\n</ol>', 'Step 1')}
+                className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs text-slate-700 hover:bg-slate-100"
+                title="Numbered List"
+              >
+                1. List
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={() => setPreviewMode((prev) => !prev)}
+            className="ml-1 rounded border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700 hover:bg-brand-100"
+          >
+            {previewMode ? 'Edit' : 'Preview'}
+          </button>
+        </div>
       </div>
-      <textarea
-        id={id}
-        rows={rows}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        className={cn(
-          'w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400',
-          error ? 'border-red-400' : 'border-slate-300',
-        )}
-      />
+      {previewMode ? (
+        <div
+          className="prose prose-sm min-h-[140px] max-w-none rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-800"
+          dangerouslySetInnerHTML={{
+            __html:
+              sanitizePreviewHtml(value) ||
+              '<p class="text-slate-400">Nothing to preview yet.</p>',
+          }}
+        />
+      ) : (
+        <textarea
+          ref={textareaRef}
+          id={id}
+          rows={rows}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          className={cn(
+            'w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400',
+            error ? 'border-red-400' : 'border-slate-300',
+          )}
+        />
+      )}
       {error && <p className="text-xs font-medium text-red-600">{error}</p>}
     </div>
   );

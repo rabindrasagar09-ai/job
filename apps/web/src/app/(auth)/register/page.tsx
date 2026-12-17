@@ -42,11 +42,18 @@ function RegisterInner() {
       });
       setRegisteredEmail(res.data.email);
     } catch (err) {
-      setError(
-        err instanceof ApiClientError
-          ? err.message
-          : 'Registration failed. Check your details.',
-      );
+      if (err instanceof ApiClientError) {
+        const fieldDetails = err.fields
+          ? Object.values(err.fields).filter(Boolean).join(' ')
+          : '';
+        setError(fieldDetails ? `${err.message} (${fieldDetails})` : err.message);
+      } else {
+        setError(
+          err instanceof Error
+            ? `Request failed: ${err.message}`
+            : 'Registration failed. Check your details.',
+        );
+      }
     } finally {
       setSubmitting(false);
     }
@@ -82,20 +89,25 @@ function RegisterInner() {
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-      <h1 className="text-2xl font-bold text-slate-900">Create Account</h1>
+    <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-elevated sm:p-8">
+      <div className="mb-1 inline-flex rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-brand-700">
+        Get Started
+      </div>
+      <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+        Create Account
+      </h1>
       <p className="mt-1 text-sm text-slate-600">
         Choose your registration path below.
       </p>
 
-      <div className="mt-5 grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
+      <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
         <button
           type="button"
           onClick={() => setAccountType(PlatformRole.CANDIDATE)}
           className={`rounded-lg py-2 text-xs font-semibold transition ${
             accountType === PlatformRole.CANDIDATE
               ? 'bg-white text-slate-900 shadow-sm'
-              : 'text-slate-600'
+              : 'text-slate-600 hover:text-slate-900'
           }`}
         >
           Candidate
@@ -106,7 +118,7 @@ function RegisterInner() {
           className={`rounded-lg py-2 text-xs font-semibold transition ${
             accountType === PlatformRole.EMPLOYER
               ? 'bg-white text-slate-900 shadow-sm'
-              : 'text-slate-600'
+              : 'text-slate-600 hover:text-slate-900'
           }`}
         >
           Employer / Recruiter
@@ -164,7 +176,7 @@ function RegisterInner() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+          className="w-full rounded-xl bg-gradient-to-r from-brand-600 to-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-brand-700 hover:to-brand-800 disabled:opacity-50"
         >
           {submitting
             ? 'Creating account...'
@@ -174,11 +186,11 @@ function RegisterInner() {
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-600">
+      <p className="mt-6 border-t border-slate-100 pt-5 text-center text-sm text-slate-600">
         Already have an account?{' '}
         <Link
           href="/login"
-          className="font-semibold text-brand-600 hover:underline"
+          className="font-semibold text-brand-600 hover:text-brand-700 hover:underline"
         >
           Sign In
         </Link>

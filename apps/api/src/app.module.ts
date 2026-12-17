@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { RedisThrottlerStorage } from './common/throttler/redis-throttler.storage';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { HealthController } from './health.controller';
 import { ResponseEnvelopeInterceptor } from './common/interceptors/response-envelope.interceptor';
@@ -12,6 +13,7 @@ import { InfrastructureModule } from './infrastructure/infrastructure.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { AuthGuard } from './modules/auth/guards/auth.guard';
+import { CsrfGuard } from './modules/auth/guards/csrf.guard';
 import { PlatformRoleGuard } from './modules/auth/guards/platform-role.guard';
 import { UsersModule } from './modules/users/users.module';
 import { CompaniesModule } from './modules/companies/companies.module';
@@ -43,12 +45,13 @@ import { WorkersModule } from './modules/workers/workers.module';
         autoIndex: config.get<string>('NODE_ENV') !== 'production',
       }),
     }),
-    ThrottlerModule.forRoot([
-      {
-        ttl: 60000,
-        limit: 120,
-      },
-    ]),
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        throttlers: [{ ttl: 60000, limit: 120 }],
+        storage: new RedisThrottlerStorage(config),
+      }),
+    }),
     DatabaseModule,
     InfrastructureModule,
     AuditModule,
@@ -71,6 +74,7 @@ import { WorkersModule } from './modules/workers/workers.module';
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: AuthGuard },
+    { provide: APP_GUARD, useClass: CsrfGuard },
     { provide: APP_GUARD, useClass: PlatformRoleGuard },
     { provide: APP_FILTER, useClass: GlobalExceptionFilter },
     { provide: APP_INTERCEPTOR, useClass: ResponseEnvelopeInterceptor },

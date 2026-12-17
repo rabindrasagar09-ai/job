@@ -8,7 +8,11 @@
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --border-subtle: #e2e8f0;
-  --accent-primary: #1d4ed8;
+  --accent-primary: #2148e4;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 html,
@@ -18,8 +22,17 @@ body {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
+.bg-hero-grid {
+  background-image:
+    radial-gradient(at 20% 10%, rgba(53, 102, 245, 0.11) 0px, transparent 50%),
+    radial-gradient(at 85% 15%, rgba(16, 185, 129, 0.09) 0px, transparent 45%),
+    linear-gradient(to right, rgba(226, 232, 240, 0.45) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(226, 232, 240, 0.45) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+
 /* Accessible visible focus rings (WCAG 2.2 AA target) */
 *:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid #2148e4;
   outline-offset: 2px;
 }

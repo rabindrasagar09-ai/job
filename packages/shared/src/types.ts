@@ -204,6 +204,13 @@ export interface EmployerJobDto extends PublicJobDetailDto {
   updatedAt: string;
 }
 
+export interface CandidateCompletenessItemDto {
+  key: string;
+  label: string;
+  completed: boolean;
+  href: string;
+}
+
 export interface CandidateProfileDto {
   id: string;
   userId: string;
@@ -227,6 +234,7 @@ export interface CandidateProfileDto {
   isProfilePublic: boolean;
   showContactBeforeApply: boolean;
   completenessScore: number;
+  completenessChecklist?: CandidateCompletenessItemDto[];
 }
 
 export interface ResumeDto {

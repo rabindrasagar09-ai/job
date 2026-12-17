@@ -2,6 +2,7 @@ import {
   IsArray,
   IsBoolean,
   IsDateString,
+  IsDefined,
   IsEmail,
   IsEnum,
   IsInt,
@@ -130,6 +131,7 @@ export class UpsertCouponDto {
 }
 
 export class UpdatePlatformSettingDto {
+  @IsDefined()
   currentValue: unknown;
 
   @IsOptional()

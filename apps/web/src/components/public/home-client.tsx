@@ -4,11 +4,14 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+  ArrowRight,
   BadgeCheck,
   Building2,
+  FolderOpen,
   MapPin,
   Search,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import {
   PlatformRole,
@@ -149,70 +152,93 @@ export function HomeClient({
   return (
     <div>
       {/* 2. Hero / primary job search */}
-      <section className="border-b border-slate-200 bg-gradient-to-b from-brand-50/70 to-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+      <section className="bg-hero-grid relative overflow-hidden border-b border-slate-200/80 bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl">
-              Discover verified opportunities and hire across companies in one
-              marketplace
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50/90 px-3.5 py-1 text-xs font-semibold text-brand-700 shadow-sm">
+              <Sparkles className="h-3.5 w-3.5" />
+              Verified Multi-Company Recruitment Marketplace
+            </div>
+            <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+              Discover verified roles and{' '}
+              <span className="bg-gradient-to-r from-brand-600 to-indigo-600 bg-clip-text text-transparent">
+                hire with confidence
+              </span>
             </h1>
-            <p className="mt-4 text-base text-slate-600 sm:text-lg">
-              Candidates maintain one reusable profile and track applications.
-              Independent companies manage verified teams, vacancies, and
-              hiring pipelines.
+            <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              Candidates maintain one reusable profile with private resume
+              storage. Independent companies manage verified teams, vacancies,
+              and structured ATS pipelines.
             </p>
           </div>
 
           <form
             onSubmit={handleSearchSubmit}
-            className="mx-auto mt-8 flex max-w-4xl flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-md sm:flex-row sm:items-center"
+            className="mx-auto mt-10 flex max-w-4xl flex-col gap-2.5 rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-elevated sm:flex-row sm:items-center"
           >
-            <div className="flex flex-1 items-center gap-2 rounded-lg px-3 py-2">
-              <Search className="h-5 w-5 shrink-0 text-slate-400" />
+            <div className="flex flex-1 items-center gap-2.5 rounded-xl px-3.5 py-2.5 transition focus-within:bg-slate-50">
+              <Search className="h-5 w-5 shrink-0 text-brand-600" />
               <input
                 type="text"
                 aria-label="Job title, company, or skills"
                 placeholder="Job title, skills, or company"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
-                className="w-full text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
               />
             </div>
-            <div className="hidden h-7 w-px bg-slate-200 sm:block" />
-            <div className="flex flex-1 items-center gap-2 rounded-lg px-3 py-2">
+            <div className="hidden h-8 w-px bg-slate-200 sm:block" />
+            <div className="flex flex-1 items-center gap-2.5 rounded-xl px-3.5 py-2.5 transition focus-within:bg-slate-50">
               <MapPin className="h-5 w-5 shrink-0 text-slate-400" />
               <input
                 type="text"
                 aria-label="City or location"
-                placeholder="City, state, or remote region"
+                placeholder="City, state, or remote"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="w-full text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
               />
             </div>
             <button
               type="submit"
-              className="rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-700"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:from-brand-700 hover:to-brand-800"
             >
               Search Jobs
+              <ArrowRight className="h-4 w-4" />
             </button>
           </form>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-sm">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs text-slate-500">
+            <span className="font-medium text-slate-600">Popular searches:</span>
+            {['Full Stack', 'Backend', 'Product', 'Remote', 'Design'].map(
+              (tag) => (
+                <Link
+                  key={tag}
+                  href={`/jobs?q=${encodeURIComponent(tag)}`}
+                  className="rounded-full border border-slate-200 bg-white px-3 py-1 font-medium text-slate-700 shadow-sm transition hover:border-brand-300 hover:text-brand-700"
+                >
+                  {tag}
+                </Link>
+              ),
+            )}
+          </div>
+
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-4 text-sm">
             <Link
               href={
                 auth?.user.platformRole === PlatformRole.EMPLOYER
                   ? '/employer/jobs/create'
                   : '/register?role=employer&next=/employer/company'
               }
-              className="font-semibold text-brand-700 hover:underline"
+              className="inline-flex items-center gap-1 font-semibold text-brand-700 hover:text-brand-800 hover:underline"
             >
-              Hiring? Post a Job →
+              Hiring? Post a Job
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
-            <span className="text-slate-300">|</span>
+            <span className="text-slate-300">•</span>
             <Link
               href="/register?role=candidate"
-              className="font-medium text-slate-700 hover:underline"
+              className="font-medium text-slate-700 hover:text-slate-900 hover:underline"
             >
               Create free candidate account
             </Link>
@@ -229,21 +255,22 @@ export function HomeClient({
       )}
 
       {/* 3. Quick category discovery */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-4">
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900">
               Explore Career Categories
             </h2>
             <p className="mt-1 text-sm text-slate-600">
-              Active job categories maintained by platform taxonomy.
+              Browse curated specializations across active verified roles.
             </p>
           </div>
           <Link
             href="/jobs"
-            className="text-sm font-semibold text-brand-600 hover:underline"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:text-brand-700"
           >
-            All jobs →
+            All jobs
+            <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
@@ -259,16 +286,21 @@ export function HomeClient({
             />
           </div>
         ) : (
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          <div className="mt-6 grid gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {categories.slice(0, 8).map((cat) => (
               <Link
                 key={cat.id}
                 href={`/categories/${cat.slug}`}
-                className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-brand-300 hover:bg-brand-50/30"
+                className="group rounded-2xl border border-slate-200/90 bg-white p-5 shadow-soft transition duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md"
               >
-                <p className="font-semibold text-slate-900">{cat.name}</p>
+                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
+                  <FolderOpen className="h-4 w-4" />
+                </div>
+                <p className="font-semibold text-slate-900 group-hover:text-brand-700">
+                  {cat.name}
+                </p>
                 {cat.description && (
-                  <p className="mt-1 line-clamp-2 text-xs text-slate-600">
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600">
                     {cat.description}
                   </p>
                 )}
@@ -279,11 +311,11 @@ export function HomeClient({
       </section>
 
       {/* 4. Latest / featured jobs */}
-      <section className="border-t border-slate-200 bg-slate-50/70">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-4">
+      <section className="border-t border-slate-200/80 bg-slate-50/80">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="text-xl font-bold text-slate-900">
+              <h2 className="text-2xl font-bold tracking-tight text-slate-900">
                 Latest Published Jobs
               </h2>
               <p className="mt-1 text-sm text-slate-600">
@@ -292,9 +324,10 @@ export function HomeClient({
             </div>
             <Link
               href="/jobs"
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
             >
               View all jobs
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
@@ -310,7 +343,7 @@ export function HomeClient({
               />
             </div>
           ) : (
-            <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {jobs.map((job) => (
                 <JobCard
                   key={job.id}
@@ -325,21 +358,22 @@ export function HomeClient({
       </section>
 
       {/* 5. Browse companies */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-4">
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900">
               Verified Hiring Companies
             </h2>
             <p className="mt-1 text-sm text-slate-600">
-              Companies that have completed verification review.
+              Organizations with approved platform verification credentials.
             </p>
           </div>
           <Link
             href="/companies"
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
           >
             Explore companies
+            <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
@@ -352,29 +386,29 @@ export function HomeClient({
             />
           </div>
         ) : (
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {companies.map((c) => (
               <Link
                 key={c.id}
                 href={`/companies/${c.slug}`}
-                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-brand-300"
+                className="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-soft transition duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md"
               >
                 <div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3.5">
                     {c.logoSignedUrl ? (
                       <img
                         src={c.logoSignedUrl}
                         alt={`${c.name} logo`}
-                        className="h-11 w-11 rounded-lg border border-slate-200 object-cover"
+                        className="h-12 w-12 rounded-xl border border-slate-200 object-cover"
                       />
                     ) : (
-                      <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-slate-100 text-sm font-bold text-slate-700">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 text-sm font-bold text-slate-700">
                         {c.name.slice(0, 2).toUpperCase()}
                       </div>
                     )}
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <p className="font-semibold text-slate-900">
+                        <p className="font-semibold text-slate-900 group-hover:text-brand-700">
                           {c.name}
                         </p>
                         {c.isVerified && (
@@ -389,14 +423,19 @@ export function HomeClient({
                     </div>
                   </div>
                   {c.about && (
-                    <p className="mt-3 line-clamp-2 text-sm text-slate-600">
+                    <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-slate-600">
                       {c.about}
                     </p>
                   )}
                 </div>
-                <p className="mt-4 text-xs font-semibold text-brand-600">
-                  {c.openJobsCount ?? 0} open role(s) →
-                </p>
+                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                  <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
+                    {c.openJobsCount ?? 0} open role(s)
+                  </span>
+                  <span className="text-xs font-semibold text-slate-500 transition group-hover:text-brand-600">
+                    View company →
+                  </span>
+                </div>
               </Link>
             ))}
           </div>
@@ -404,52 +443,74 @@ export function HomeClient({
       </section>
 
       {/* 6. How it works — candidate and employer paths */}
-      <section className="border-t border-slate-200 bg-slate-50/70">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <h2 className="text-center text-xl font-bold text-slate-900">
-            How the Marketplace Works
-          </h2>
+      <section className="border-t border-slate-200/80 bg-slate-50/80">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+              How the Marketplace Works
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Streamlined, security-first workflows for job seekers and hiring
+              teams.
+            </p>
+          </div>
           <div className="mt-8 grid gap-6 lg:grid-cols-2">
-            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h3 className="text-base font-bold text-slate-900">
-                Candidate Path
-              </h3>
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-soft">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-bold text-slate-900">
+                  Candidate Path
+                </h3>
+                <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
+                  For Job Seekers
+                </span>
+              </div>
               <ol className="mt-4 grid gap-3 text-sm text-slate-700 sm:grid-cols-2">
                 {[
-                  '1. Create candidate account',
-                  '2. Build profile, education & skills',
-                  '3. Upload & scan private resume',
-                  '4. Search & save eligible jobs',
-                  '5. Apply across companies',
-                  '6. Track status & interviews',
-                ].map((step) => (
+                  ['1', 'Create candidate account'],
+                  ['2', 'Build profile, education & skills'],
+                  ['3', 'Upload & scan private resume'],
+                  ['4', 'Search & save eligible jobs'],
+                  ['5', 'Apply across companies'],
+                  ['6', 'Track status & interviews'],
+                ].map(([num, step]) => (
                   <li
                     key={step}
-                    className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 font-medium"
+                    className="flex items-center gap-2.5 rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2.5 font-medium"
                   >
-                    {step}
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">
+                      {num}
+                    </span>
+                    <span>{step}</span>
                   </li>
                 ))}
               </ol>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h3 className="text-base font-bold text-slate-900">
-                Employer Path
-              </h3>
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-soft">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-bold text-slate-900">
+                  Employer Path
+                </h3>
+                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                  For Hiring Teams
+                </span>
+              </div>
               <ol className="mt-4 grid gap-3 text-sm text-slate-700 sm:grid-cols-2">
                 {[
-                  '1. Register employer account',
-                  '2. Create company & submit verification',
-                  '3. Invite recruiters & assign jobs',
-                  '4. Create 8-step job & submit moderation',
-                  '5. Publish approved vacancies',
-                  '6. Manage ATS pipeline & interviews',
-                ].map((step) => (
+                  ['1', 'Register employer account'],
+                  ['2', 'Create company & submit verification'],
+                  ['3', 'Invite recruiters & assign jobs'],
+                  ['4', 'Create 8-step job & submit moderation'],
+                  ['5', 'Publish approved vacancies'],
+                  ['6', 'Manage ATS pipeline & interviews'],
+                ].map(([num, step]) => (
                   <li
                     key={step}
-                    className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 font-medium"
+                    className="flex items-center gap-2.5 rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2.5 font-medium"
                   >
-                    {step}
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-xs font-bold text-white">
+                      {num}
+                    </span>
+                    <span>{step}</span>
                   </li>
                 ))}
               </ol>
@@ -459,17 +520,17 @@ export function HomeClient({
       </section>
 
       {/* 7. Trust and safety */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:p-8">
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-emerald-200/70 bg-gradient-to-r from-emerald-50/60 via-white to-white p-6 shadow-soft sm:flex-row sm:items-center sm:p-8">
           <div className="flex items-start gap-4">
-            <div className="rounded-xl bg-emerald-50 p-3 text-emerald-700">
+            <div className="rounded-2xl bg-emerald-100/80 p-3.5 text-emerald-700">
               <ShieldCheck className="h-7 w-7" />
             </div>
             <div>
               <h2 className="text-lg font-bold text-slate-900">
                 Trust, Verification & Job Moderation
               </h2>
-              <p className="mt-1 max-w-2xl text-sm text-slate-600">
+              <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600">
                 Company verification and job moderation are part of our platform
                 trust process. A verification badge is displayed only on
                 companies whose verification records have been explicitly
@@ -481,13 +542,13 @@ export function HomeClient({
           <div className="flex shrink-0 flex-wrap gap-3">
             <Link
               href="/privacy"
-              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
             >
               Privacy Policy
             </Link>
             <Link
               href="/contact"
-              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
             >
               Report Abuse / Contact
             </Link>
@@ -496,48 +557,48 @@ export function HomeClient({
       </section>
 
       {/* 8. Job seeker and employer CTA bands */}
-      <section className="border-t border-slate-200 bg-slate-900 text-white">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:px-8">
-          <div className="rounded-2xl border border-slate-700 bg-slate-800/70 p-7">
+      <section className="border-t border-slate-800 bg-gradient-to-b from-slate-900 to-slate-950 text-white">
+        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8">
+          <div className="rounded-2xl border border-slate-800 bg-slate-800/50 p-7 backdrop-blur">
             <h2 className="text-xl font-bold">Find your next opportunity</h2>
-            <p className="mt-2 text-sm text-slate-300">
+            <p className="mt-2 text-sm leading-relaxed text-slate-300">
               Browse live vacancies across verified employers and manage your
               applications from one candidate workspace.
             </p>
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 href="/jobs"
-                className="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500"
+                className="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-500"
               >
                 Find Jobs
               </Link>
               <Link
                 href="/register?role=candidate"
-                className="rounded-lg border border-slate-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-700"
+                className="rounded-xl border border-slate-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
               >
                 Create free candidate account
               </Link>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-700 bg-slate-800/70 p-7">
+          <div className="rounded-2xl border border-slate-800 bg-slate-800/50 p-7 backdrop-blur">
             <h2 className="text-xl font-bold">
               Hiring? Reach relevant candidates
             </h2>
-            <p className="mt-2 text-sm text-slate-300">
+            <p className="mt-2 text-sm leading-relaxed text-slate-300">
               Set up your company workspace, invite recruiters, publish
               moderated jobs, and run structured interviews.
             </p>
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 href="/register?role=employer&next=/employer/company"
-                className="rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-100"
+                className="rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-slate-100"
               >
                 Post a Job
               </Link>
               <Link
                 href="/about"
-                className="rounded-lg border border-slate-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-700"
+                className="rounded-xl border border-slate-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
               >
                 Learn how employer tools work
               </Link>

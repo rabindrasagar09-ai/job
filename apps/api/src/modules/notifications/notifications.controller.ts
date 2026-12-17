@@ -15,6 +15,7 @@ import {
   AuthContextPayload,
   CurrentUser,
 } from '../auth/decorators/auth.decorators';
+import { UpdateNotificationPreferencesDto } from './notifications.dto';
 import { NotificationsService } from './notifications.service';
 
 @ApiTags('Notifications')
@@ -72,16 +73,7 @@ export class NotificationsController {
   @Patch('preferences')
   updatePreferences(
     @CurrentUser() user: AuthContextPayload,
-    @Body()
-    body: {
-      channelPreferences?: Partial<{ inApp: boolean; email: boolean; sms: boolean }>;
-      digestSettings?: Partial<{
-        jobAlertsEnabled: boolean;
-        marketingOptIn: boolean;
-        applicationUpdatesEmail: boolean;
-        interviewRemindersSms: boolean;
-      }>;
-    },
+    @Body() body: UpdateNotificationPreferencesDto,
   ) {
     return this.notificationsService.updatePreferences(user.userId, body);
   }

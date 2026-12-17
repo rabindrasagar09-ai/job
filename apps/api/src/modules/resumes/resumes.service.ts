@@ -25,7 +25,7 @@ import { CompleteResumeUploadDto, PresignResumeDto } from './resumes.dto';
 
 @Injectable()
 export class ResumesService implements OnModuleDestroy {
-  private readonly scanQueue: Queue;
+  private readonly scanQueue: Queue | null = null;
 
   constructor(
     private readonly config: ConfigService,
@@ -36,14 +36,19 @@ export class ResumesService implements OnModuleDestroy {
     @InjectModel(Application.name)
     private readonly applicationModel: Model<ApplicationDocument>,
   ) {
-    const redisUrl = this.config.get<string>('REDIS_URL', 'redis://localhost:6379');
-    this.scanQueue = new Queue(QUEUE_NAMES.RESUME_SCAN, {
-      connection: { url: redisUrl },
-    });
+    const redisUrl = this.config.get<string>('REDIS_URL');
+    if (redisUrl && this.config.get<string>('REDIS_ENABLED', 'true') !== 'false') {
+      this.scanQueue = new Queue(QUEUE_NAMES.RESUME_SCAN, {
+        connection: { url: redisUrl, enableOfflineQueue: false, lazyConnect: true },
+      });
+      this.scanQueue.on('error', () => undefined);
+    }
   }
 
   async onModuleDestroy(): Promise<void> {
-    await this.scanQueue.close();
+    if (this.scanQueue) {
+      await this.scanQueue.close().catch(() => undefined);
+    }
   }
 
   async presignUpload(candidateId: string, dto: PresignResumeDto) {
@@ -157,11 +162,15 @@ export class ResumesService implements OnModuleDestroy {
     });
 
     // Enqueue background malware & signature scan
-    await this.scanQueue.add(
-      'scan-resume',
-      { resumeId: resume._id.toString(), candidateId },
-      { attempts: 3, backoff: { type: 'exponential', delay: 2000 } },
-    );
+    if (this.scanQueue) {
+      await this.scanQueue
+        .add(
+          'scan-resume',
+          { resumeId: resume._id.toString(), candidateId },
+          { attempts: 3, backoff: { type: 'exponential', delay: 2000 } },
+        )
+        .catch(() => undefined);
+    }
 
     return this.toDto(resume);
   }

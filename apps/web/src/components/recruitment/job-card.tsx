@@ -31,29 +31,29 @@ export function JobCard({
     : null;
 
   return (
-    <article className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-brand-300">
+    <article className="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-soft transition duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md">
       <div>
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3.5">
             {job.company.logoSignedUrl ? (
               <img
                 src={job.company.logoSignedUrl}
                 alt={`${job.company.name} logo`}
-                className="h-11 w-11 rounded-lg border border-slate-200 object-cover"
+                className="h-11 w-11 rounded-xl border border-slate-200 object-cover"
               />
             ) : (
-              <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-sm font-bold text-slate-600">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-gradient-to-br from-slate-100 to-slate-200 text-sm font-bold text-slate-700">
                 {job.company.name.slice(0, 2).toUpperCase()}
               </div>
             )}
             <div>
               <Link
                 href={`/jobs/${job.slug}`}
-                className="text-base font-semibold text-slate-900 hover:text-brand-600"
+                className="text-base font-semibold text-slate-900 transition group-hover:text-brand-600"
               >
                 {job.title}
               </Link>
-              <div className="mt-0.5 flex items-center gap-1.5 text-sm text-slate-600">
+              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm text-slate-600">
                 <Link
                   href={`/companies/${job.company.slug}`}
                   className="hover:underline"
@@ -63,9 +63,9 @@ export function JobCard({
                 {job.company.isVerified && (
                   <span
                     title="Verified company"
-                    className="inline-flex items-center gap-0.5 text-xs font-medium text-emerald-700"
+                    className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"
                   >
-                    <BadgeCheck className="h-4 w-4 text-emerald-600" />
+                    <BadgeCheck className="h-3.5 w-3.5 text-emerald-600" />
                     Verified
                   </span>
                 )}
@@ -79,10 +79,10 @@ export function JobCard({
               disabled={saving}
               aria-label={job.isSaved ? 'Unsave job' : 'Save job'}
               onClick={() => onToggleSave(job)}
-              className={`rounded-lg border p-2 transition ${
+              className={`rounded-xl border p-2 transition ${
                 job.isSaved
                   ? 'border-brand-300 bg-brand-50 text-brand-700'
-                  : 'border-slate-200 text-slate-500 hover:bg-slate-50'
+                  : 'border-slate-200 text-slate-400 hover:bg-slate-50 hover:text-slate-700'
               }`}
             >
               <Bookmark
@@ -92,28 +92,28 @@ export function JobCard({
           )}
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-600">
-          <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2.5 py-1">
-            <MapPin className="h-3.5 w-3.5" />
+        <div className="mt-4 flex flex-wrap gap-1.5 text-xs text-slate-600">
+          <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100/90 px-2.5 py-1">
+            <MapPin className="h-3.5 w-3.5 text-slate-500" />
             {job.location.city ||
               job.location.eligibleRegion ||
               'Location flexible'}
           </span>
-          <span className="rounded-md bg-slate-100 px-2.5 py-1 capitalize">
+          <span className="rounded-lg bg-slate-100/90 px-2.5 py-1 capitalize">
             {job.workMode}
           </span>
-          <span className="rounded-md bg-slate-100 px-2.5 py-1 capitalize">
+          <span className="rounded-lg bg-slate-100/90 px-2.5 py-1 capitalize">
             {job.employmentType.replace(/_/g, ' ')}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2.5 py-1">
-            <Briefcase className="h-3.5 w-3.5" />
+          <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100/90 px-2.5 py-1">
+            <Briefcase className="h-3.5 w-3.5 text-slate-500" />
             {formatExperienceRange(
               job.experienceMinMonths,
               job.experienceMaxMonths,
             )}
           </span>
           {salaryText && (
-            <span className="rounded-md bg-emerald-50 px-2.5 py-1 font-medium text-emerald-800">
+            <span className="rounded-lg bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-800">
               {salaryText}
             </span>
           )}
@@ -124,7 +124,7 @@ export function JobCard({
             {job.skills.slice(0, 5).map((skill) => (
               <span
                 key={skill}
-                className="rounded-full border border-slate-200 px-2.5 py-0.5 text-xs text-slate-600"
+                className="rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-0.5 text-xs text-slate-600"
               >
                 {skill}
               </span>
@@ -140,7 +140,7 @@ export function JobCard({
         </span>
         <Link
           href={`/jobs/${job.slug}`}
-          className="font-semibold text-brand-600 hover:text-brand-700"
+          className="font-semibold text-brand-600 transition group-hover:translate-x-0.5 hover:text-brand-700"
         >
           View details →
         </Link>

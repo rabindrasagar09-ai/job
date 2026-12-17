@@ -67,8 +67,13 @@ function LoginInner() {
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-      <h1 className="text-2xl font-bold text-slate-900">Sign In</h1>
+    <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-elevated sm:p-8">
+      <div className="mb-1 inline-flex rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-brand-700">
+        Secure Workspace Access
+      </div>
+      <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+        Sign In
+      </h1>
       <p className="mt-1 text-sm text-slate-600">
         Access your candidate, employer, or platform console.
       </p>
@@ -99,7 +104,7 @@ function LoginInner() {
         <div className="flex justify-end">
           <Link
             href="/forgot-password"
-            className="text-xs font-medium text-brand-600 hover:underline"
+            className="text-xs font-semibold text-brand-600 hover:text-brand-700 hover:underline"
           >
             Forgot password?
           </Link>
@@ -107,13 +112,13 @@ function LoginInner() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+          className="w-full rounded-xl bg-gradient-to-r from-brand-600 to-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-brand-700 hover:to-brand-800 disabled:opacity-50"
         >
           {submitting ? 'Signing in...' : 'Sign In'}
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-600">
+      <p className="mt-6 border-t border-slate-100 pt-5 text-center text-sm text-slate-600">
         New here?{' '}
         <Link
           href={
@@ -121,7 +126,7 @@ function LoginInner() {
               ? `/register?next=${encodeURIComponent(nextUrl)}`
               : '/register'
           }
-          className="font-semibold text-brand-600 hover:underline"
+          className="font-semibold text-brand-600 hover:text-brand-700 hover:underline"
         >
           Create an account
         </Link>
