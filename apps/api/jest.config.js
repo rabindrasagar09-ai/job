@@ -11,7 +11,7 @@ module.exports = {
     ],
   },
   transformIgnorePatterns: [
-    '/node_modules/(?!(htmlparser2|domelementtype|domhandler|domutils|entities)/)',
-  ],
+  '/node_modules/(?!(htmlparser2|domelementtype|domhandler|domutils|dom-serializer|entities)/)',
+],
   testEnvironment: 'node',
 };

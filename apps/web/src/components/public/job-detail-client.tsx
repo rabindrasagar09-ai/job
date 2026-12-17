@@ -108,7 +108,7 @@ export function JobDetailClient({
       void loadJob();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [auth?.user.userId]);
+  }, [auth?.user.id]);
 
   useEffect(() => {
     if (auth?.user.platformRole === PlatformRole.CANDIDATE) {

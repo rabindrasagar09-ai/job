@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import * as crypto from 'node:crypto';
-import { Connection, FilterQuery, Model, SortOrder, Types } from 'mongoose';
+import { Connection, QueryFilter, Model, SortOrder, Types } from 'mongoose';
 import {
   ApiErrorCode,
   CompanyRole,
@@ -664,7 +664,7 @@ export class JobsService {
     tenant: TenantContextPayload,
     params: { status?: JobStatus; q?: string; page: number; limit: number },
   ) {
-    const filter: FilterQuery<JobDocument> = tenantFilter(tenant.companyId);
+    const filter: QueryFilter<JobDocument> = tenantFilter(tenant.companyId);
 
     if (tenant.role === CompanyRole.VIEWER) {
       if (tenant.assignedJobIds.length === 0) {
@@ -825,7 +825,7 @@ export class JobsService {
     candidateUserId?: string,
   ): Promise<{ items: PublicJobCardDto[]; total: number }> {
     const now = new Date();
-    const baseFilter: FilterQuery<JobDocument> = {
+    const baseFilter: QueryFilter<JobDocument> = {
       status: JobStatus.PUBLISHED,
       publishedAt: { $ne: null },
       publicVisibility: true,

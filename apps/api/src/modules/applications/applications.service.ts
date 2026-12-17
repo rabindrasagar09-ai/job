@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
-import { Connection, FilterQuery, Model, Types } from 'mongoose';
+import { Connection, QueryFilter, Model, Types } from 'mongoose';
 import {
   APPLICATION_TRANSITIONS,
   ApiErrorCode,
@@ -363,7 +363,7 @@ export class ApplicationsService {
       limit: number;
     },
   ): Promise<{ items: EmployerApplicationDto[]; total: number }> {
-    const filter: FilterQuery<ApplicationDocument> = tenantFilter(tenant.companyId);
+    const filter: QueryFilter<ApplicationDocument> = tenantFilter(tenant.companyId);
 
     if (params.jobId) {
       if (!Types.ObjectId.isValid(params.jobId)) {

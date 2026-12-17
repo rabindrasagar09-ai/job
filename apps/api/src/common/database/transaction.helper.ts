@@ -1,4 +1,4 @@
-import { ClientSession, Connection, FilterQuery, Types } from 'mongoose';
+import { ClientSession, Connection, QueryFilter, Types } from 'mongoose';
 
 /**
  * Executes a callback inside a MongoDB multi-document transaction.
@@ -26,14 +26,14 @@ export async function runInTransaction<T>(
  */
 export function tenantFilter<T extends { companyId?: Types.ObjectId }>(
   companyId: Types.ObjectId | string,
-  extra: FilterQuery<T> = {},
-): FilterQuery<T> {
+  extra: QueryFilter<T> = {},
+): QueryFilter<T> {
   const cid =
     typeof companyId === 'string' ? new Types.ObjectId(companyId) : companyId;
   return {
     ...extra,
     companyId: cid,
-  } as FilterQuery<T>;
+  } as QueryFilter<T>;
 }
 
 export function toObjectId(id: string): Types.ObjectId {

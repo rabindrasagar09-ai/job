@@ -97,11 +97,12 @@ export class Company {
   registrationNumber?: string | null;
 
   @Prop({
-    required: true,
-    enum: CompanyVerificationStatus,
-    default: CompanyVerificationStatus.PENDING,
-  })
-  verificationStatus: CompanyVerificationStatus;
+  type: String,
+  required: true,
+  enum: Object.values(CompanyVerificationStatus),
+  default: CompanyVerificationStatus.PENDING,
+})
+verificationStatus: CompanyVerificationStatus;
 
   @Prop({ type: String, default: null })
   verificationReason?: string | null;
@@ -130,15 +131,20 @@ export class CompanyMembership {
   @Prop({ type: Types.ObjectId, ref: 'User', required: true })
   userId: Types.ObjectId;
 
-  @Prop({ required: true, enum: CompanyRole })
-  role: CompanyRole;
+  @Prop({
+  type: String,
+  required: true,
+  enum: Object.values(CompanyRole),
+})
+role: CompanyRole;
 
   @Prop({
-    required: true,
-    enum: MembershipStatus,
-    default: MembershipStatus.ACTIVE,
-  })
-  status: MembershipStatus;
+  type: String,
+  required: true,
+  enum: Object.values(MembershipStatus),
+  default: MembershipStatus.ACTIVE,
+})
+status: MembershipStatus;
 
   @Prop({ type: [String], default: [] })
   permissions: string[];
@@ -161,8 +167,12 @@ export class CompanyInvitation {
   @Prop({ required: true, trim: true, lowercase: true })
   email: string;
 
-  @Prop({ required: true, enum: CompanyRole })
-  role: CompanyRole;
+  @Prop({
+  type: String,
+  required: true,
+  enum: Object.values(CompanyRole),
+})
+role: CompanyRole;
 
   @Prop({ type: [Types.ObjectId], ref: 'Job', default: [] })
   assignedJobIds: Types.ObjectId[];
